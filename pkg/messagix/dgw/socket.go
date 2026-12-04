@@ -17,6 +17,7 @@
 package dgw
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -51,6 +52,8 @@ type SocketOptions struct {
 	AppID          string
 	UserID         string
 	DeviceID       string
+	// UserAgent is sent when connecting; empty means useragent.UserAgent.
+	UserAgent string
 }
 
 type Socket struct {
@@ -519,7 +522,7 @@ func (s *Socket) getConnHeaders() http.Header {
 	h := http.Header{}
 
 	h.Set("cookie", s.GetCookies())
-	h.Set("user-agent", useragent.UserAgent)
+	h.Set("user-agent", cmp.Or(s.UserAgent, useragent.UserAgent))
 	h.Set("origin", s.Origin)
 	h.Set("sec-fetch-dest", "empty")
 	h.Set("sec-fetch-mode", "websocket")

@@ -46,7 +46,9 @@ type HTTPClient struct {
 	instagramNative atomic.Bool
 
 	LogRedactedLoginResponses bool
-	USDID                     string
+	// Browser is the user agent and client hints sent with requests.
+	Browser useragent.Browser
+	USDID   string
 }
 
 type Client interface {
@@ -64,6 +66,7 @@ func NewHTTPClient(cli Client, configs *Configs, settings exhttp.ClientSettings)
 		graphQLRequests: 1,
 		lsRequests:      0,
 		configs:         configs,
+		Browser:         useragent.Default,
 	}
 	c.SetConfig(settings)
 	return c
@@ -692,14 +695,14 @@ func (c *HTTPClient) BuildHeaders(withCookies, isSecFetchDocument bool) http.Hea
 	}
 	headers.Set("accept-language", "en-US,en;q=0.9")
 	headers.Set("dpr", useragent.DPR)
-	headers.Set("user-agent", useragent.UserAgent)
-	headers.Set("sec-ch-ua", useragent.SecCHUserAgent)
-	headers.Set("sec-ch-ua-platform", useragent.SecCHPlatform)
+	headers.Set("user-agent", c.Browser.UserAgent)
+	headers.Set("sec-ch-ua", c.Browser.SecCHUserAgent)
+	headers.Set("sec-ch-ua-platform", c.Browser.SecCHPlatform)
 	headers.Set("sec-ch-prefers-color-scheme", useragent.SecCHPrefersColorScheme)
-	headers.Set("sec-ch-ua-full-version-list", useragent.SecCHFullVersionList)
+	headers.Set("sec-ch-ua-full-version-list", c.Browser.SecCHFullVersionList)
 	headers.Set("sec-ch-ua-mobile", useragent.SecCHMobile)
 	headers.Set("sec-ch-ua-model", useragent.SecCHModel)
-	headers.Set("sec-ch-ua-platform-version", useragent.SecCHPlatformVersion)
+	headers.Set("sec-ch-ua-platform-version", c.Browser.SecCHPlatformVersion)
 
 	if isSecFetchDocument {
 		headers.Set("sec-fetch-dest", "document")

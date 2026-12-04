@@ -41,8 +41,6 @@ import (
 	"go.mau.fi/whatsmeow/store"
 	"go.mau.fi/whatsmeow/types"
 	"google.golang.org/protobuf/proto"
-
-	"go.mau.fi/mautrix-meta/pkg/messagix/useragent"
 )
 
 var ErrICDCUnauthorized = errors.New("unexpected status code 401")
@@ -85,7 +83,7 @@ func (c *Client) doE2EERequest(ctx context.Context, endpoint string, body url.Va
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
 	req.Header.Set("accept-language", "en-US,en;q=0.9")
-	req.Header.Set("User-Agent", useragent.UserAgent)
+	req.Header.Set("User-Agent", c.http.Browser.UserAgent)
 	req.Header.Set("sec-fetch-dest", "empty")
 	req.Header.Set("sec-fetch-mode", "cors")
 	req.Header.Set("sec-fetch-site", "cross-site")
