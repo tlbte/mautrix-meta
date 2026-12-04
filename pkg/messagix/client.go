@@ -24,6 +24,7 @@ import (
 	"go.mau.fi/mautrix-meta/pkg/messagix/socket"
 	"go.mau.fi/mautrix-meta/pkg/messagix/table"
 	"go.mau.fi/mautrix-meta/pkg/messagix/types"
+	"go.mau.fi/mautrix-meta/pkg/messagix/useragent"
 )
 
 var ErrClientIsNil = whatsmeow.ErrClientIsNil
@@ -33,6 +34,10 @@ type EventHandler func(ctx context.Context, evt any)
 type Config struct {
 	ClientSettings            exhttp.ClientSettings
 	LogRedactedLoginResponses bool
+	// UserAgent is the desktop Chrome user agent to present, normally the one of the
+	// browser the cookies come from. Empty or a non-Chrome user agent means
+	// useragent.Default.
+	UserAgent string
 }
 
 type Client struct {
@@ -87,6 +92,7 @@ func NewClient(cookies *cookies.Cookies, logger zerolog.Logger, cfg *Config) *Cl
 	cli.configs = httpclient.NewConfigs(cli)
 	cli.http = httpclient.NewHTTPClient(cli, cli.configs, cfg.ClientSettings)
 	cli.http.LogRedactedLoginResponses = cfg.LogRedactedLoginResponses
+	cli.http.Browser = useragent.FromUserAgent(cfg.UserAgent)
 	cli.nextTaskID.Store(-1) // start from 0
 	cli.connectionLoopStopped.Set()
 
@@ -102,6 +108,7 @@ func NewClient(cookies *cookies.Cookies, logger zerolog.Logger, cfg *Config) *Cl
 		Log:       logger.With().Str("socket", "main").Logger(),
 		Facebook:  true,
 		LoggingID: true,
+		UserAgent: cli.http.Browser.UserAgent,
 	})
 
 	return cli
